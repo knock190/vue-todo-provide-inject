@@ -1,6 +1,8 @@
-import './assets/main.css'
+import { createApp } from "vue";
+import App from "./App.vue";
+import { TodoStoreKey } from "@/keys";
+import { createTodoStore } from "@/stores/todoStore";
 
-import { createApp } from 'vue'
-import App from './App.vue'
-
-createApp(App).mount('#app')
+createApp(App)
+  .provide(TodoStoreKey, createTodoStore())
+  .mount("#app");

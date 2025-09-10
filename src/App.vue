@@ -1,47 +1,30 @@
-<script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
-import TheWelcome from './components/TheWelcome.vue'
-</script>
-
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="./assets/logo.svg" width="125" height="125" />
+  <div class="wrap">
+    <h1 class="title">Todo（provide / inject 版）</h1>
 
-    <div class="wrapper">
-      <HelloWorld msg="You did it!" />
+    <div class="panel">
+      <SearchBox />
+      <TodoInput />
     </div>
-  </header>
 
-  <main>
-    <TheWelcome />
-  </main>
+    <TodoList />
+  </div>
 </template>
 
+<script setup lang="ts">
+import { provide } from "vue";
+import { createTodoStore } from "./stores/todoStore";
+import { TodoStoreKey } from "./keys";
+import SearchBox from "./components/SearchBox.vue";
+import TodoInput from "./components/TodoInput.vue";
+import TodoList from "./components/TodoList.vue";
+
+const store = createTodoStore();
+provide(TodoStoreKey, store);
+</script>
+
 <style scoped>
-header {
-  line-height: 1.5;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-}
+.wrap { max-width: 560px; margin: 40px auto; padding: 16px; }
+.title { font-size: 20px; margin-bottom: 12px; }
+.panel { display: grid; gap: 8px; margin-bottom: 16px; }
 </style>
