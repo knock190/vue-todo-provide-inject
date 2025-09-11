@@ -1,23 +1,32 @@
 <template>
-    <input
-      v-model="queryModel"
-      type="search"
-      class="input"
-      placeholder="検索（部分一致）"
-    />
+    <input v-model="model" type="search" class="input" placeholder="検索（部分一致）" />
   </template>
   
   <script setup lang="ts">
-  import { inject, computed } from "vue";
-  import { TodoStoreKey } from "@/keys";
-  import type { TodoStore } from "@/stores/todoStore";
+  import { inject, computed, onMounted, watch } from "vue";
+  import { useRoute, useRouter } from "vue-router";
+  import { TodoStoreKey } from "../keys";
+  import type { TodoStore } from "../stores/todoStore";
   
   const store = inject<TodoStore>(TodoStoreKey)!;
   
-  // 入出力を文字列に固定するブリッジ
-  const queryModel = computed({
-    get: () => store.query.value,         // ← 必ず string を返す
-    set: (v: string) => store.setQuery(v) // ← ここで store に反映
+  // ★ v-model 用の橋渡し（常に string を受け渡す）
+  const model = computed<string>({
+    get: () => store.query.value,
+    set: (v) => { store.query.value = (v ?? "").toString(); },
+  });
+  
+  // （任意）URL の ?q= と同期したい場合の正しい書き方
+  const route = useRoute();
+  const router = useRouter();
+  
+  onMounted(() => {
+    const q = route.query.q;
+    if (typeof q === "string") store.query.value = q;
+  });
+  
+  watch(() => store.query.value, (q) => {
+    router.replace({ query: { ...route.query, q: q || undefined } });
   });
   </script>
   

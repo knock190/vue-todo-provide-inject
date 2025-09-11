@@ -1,12 +1,24 @@
-import { ref, computed } from "vue";
+import { computed, ref, type Ref, type ComputedRef } from "vue";
 import type { Todo } from "../types";
 
-export function createTodoStore() {
-  const todos = ref<Todo[]>([
-    { id: crypto.randomUUID(), text: "買い物に行く", done: false },
-    { id: crypto.randomUUID(), text: "勉強する", done: false },
-  ]);
+const uid = () =>
+  (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2));
 
+export interface TodoStore {
+  todos: Ref<Todo[]>;
+  query: Ref<string>;
+  filtered: ComputedRef<Todo[]>;
+  add: (text: string) => string; // 生成したIDを返す
+  update: (id: string, patch: Partial<Pick<Todo, "text" | "done">>) => boolean;
+  remove: (id: string) => void;
+  getById: (id: string) => Todo | undefined;
+}
+
+export function createTodoStore(): TodoStore {
+  const todos = ref<Todo[]>([
+    { id: uid(), text: "買い物に行く", done: false, createdAt: Date.now() - 86400000 },
+    { id: uid(), text: "勉強する", done: false, createdAt: Date.now() },
+  ]);
   const query = ref("");
 
   const filtered = computed(() => {
@@ -15,26 +27,30 @@ export function createTodoStore() {
     return todos.value.filter((t) => t.text.toLowerCase().includes(q));
   });
 
-  function addTodo(text: string) {
+  function add(text: string) {
+    const id = uid();
     const v = text.trim();
-    if (!v) return;
-    todos.value.unshift({ id: crypto.randomUUID(), text: v, done: false });
+    if (!v) return id; // 空文字はフォーム側で弾く想定
+    const t: Todo = { id, text: v, done: false, createdAt: Date.now() };
+    todos.value = [t, ...todos.value];
+    return id;
   }
 
-  function removeTodo(id: string) {
+  function update(id: string, patch: Partial<Pick<Todo, "text" | "done">>) {
+    const idx = todos.value.findIndex((t) => t.id === id);
+    if (idx === -1) return false;
+    const current = todos.value[idx];
+    todos.value.splice(idx, 1, { ...current, ...patch });
+    return true;
+  }
+
+  function remove(id: string) {
     todos.value = todos.value.filter((t) => t.id !== id);
   }
 
-  function toggleDone(id: string) {
-    const t = todos.value.find((x) => x.id === id);
-    if (t) t.done = !t.done;
+  function getById(id: string) {
+    return todos.value.find((t) => t.id === id);
   }
 
-  function setQuery(v: string) {
-    query.value = v;
-  }
-
-  return { todos, query, filtered, addTodo, removeTodo, toggleDone, setQuery };
+  return { todos, query, filtered, add, update, remove, getById };
 }
-
-export type TodoStore = ReturnType<typeof createTodoStore>;

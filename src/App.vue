@@ -1,30 +1,33 @@
 <template>
-  <div class="wrap">
-    <h1 class="title">Todo（provide / inject 版）</h1>
+  <div class="container">
+    <header class="header">
+      <RouterLink to="/" class="brand">Vue Router Todo</RouterLink>
+      <nav class="nav">
+        <RouterLink to="/">一覧</RouterLink>
+        <RouterLink to="/todos/new">新規登録</RouterLink>
+      </nav>
+    </header>
 
-    <div class="panel">
-      <SearchBox />
-      <TodoInput />
-    </div>
-
-    <TodoList />
+    <main class="main">
+      <RouterView />
+    </main>
   </div>
 </template>
 
-<script setup lang="ts">
-import { provide } from "vue";
-import { createTodoStore } from "./stores/todoStore";
-import { TodoStoreKey } from "./keys";
-import SearchBox from "./components/SearchBox.vue";
-import TodoInput from "./components/TodoInput.vue";
-import TodoList from "./components/TodoList.vue";
-
-const store = createTodoStore();
-provide(TodoStoreKey, store);
-</script>
+<script setup lang="ts"></script>
 
 <style scoped>
-.wrap { max-width: 560px; margin: 40px auto; padding: 16px; }
-.title { font-size: 20px; margin-bottom: 12px; }
-.panel { display: grid; gap: 8px; margin-bottom: 16px; }
+.container { max-width: 720px; margin: 0 auto; padding: 16px; }
+.header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.brand { font-weight: 800; text-decoration: none; }
+.nav { display: flex; gap: 12px; }
+.nav a { text-decoration: none; }
+.main { margin-top: 16px; }
+.card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; }
+.btn { padding: 6px 10px; border-radius: 8px; border: 1px solid #e5e7eb; cursor: pointer; background: #fff; }
+.btn.primary { border-color: #3b82f6; }
+.btn.danger { border-color: #ef4444; }
+.input { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.list { display: grid; gap: 8px; }
 </style>

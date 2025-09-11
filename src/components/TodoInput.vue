@@ -19,7 +19,7 @@ const store = inject<TodoStore>(TodoStoreKey)!;
 const text = ref("");
 
 function handle() {
-  store.addTodo(text.value);
+  store.add(text.value);
   text.value = "";
 }
 </script>
